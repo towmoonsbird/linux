@@ -32,7 +32,7 @@ int main(int argc, char *argv[])
             ssize_t w = write(STDOUT_FILENO, buf, r);
             if (w < 0)
             {
-                perror("write error");
+                perror("write error..............");
             }
 
         }
