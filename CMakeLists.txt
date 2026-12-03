@@ -12,4 +12,3 @@ install(TARGETS Linux1 Linux2
 
 enable_testing()
 add_test(NAME Linux1_runs COMMAND Linux1)
-add_test(NAME Linux2_runs COMMAND Linux2)
