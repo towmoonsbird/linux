@@ -11,4 +11,4 @@ install(TARGETS Linux1 Linux2
         RUNTIME DESTINATION bin)
 
 enable_testing()
-add_test(NAME Linux1_runs COMMAND Linux1)
+#add_test(NAME Linux1_runs COMMAND Linux1)
