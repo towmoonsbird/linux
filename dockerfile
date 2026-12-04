@@ -28,4 +28,4 @@ COPY --from=builder /src/bbb /opt/install/bin
 ENV PATH="/opt/install/bin:${PATH}"
 
 # 关键：指定前台常驻程序
-CMD ["/opt/install/bin/myapp"]
+CMD ["/opt/install/bin/Linux1"]
