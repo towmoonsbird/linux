@@ -13,6 +13,8 @@ spec:
       labels:
         app: linux-app
     spec:
+      imagePullSecrets:
+        - name: ghcr-secret
       containers:
       - name: linux-app
         # 这里先写个占位镜像，等下流水线会自动把它替换成刚才的新版本

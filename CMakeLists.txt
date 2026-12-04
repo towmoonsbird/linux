@@ -11,4 +11,5 @@ install(TARGETS Linux1 Linux2
         RUNTIME DESTINATION bin)
 
 enable_testing()
+#代码里出现循环testing可能会一直run
 #add_test(NAME Linux1_runs COMMAND Linux1)
