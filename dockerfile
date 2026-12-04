@@ -20,6 +20,7 @@ RUN cmake --install build
 # 运行阶段（示例，可按需保留你原来的 debian:bookworm-slim）
 # 最终输出的镜像，只包含最后一条 FROM 及其之后的层，最后一个from之前的layer不管了，需要保留的文件要再次copy。
 FROM debian:bookworm-slim
+WORKDIR /opt/install/bin
 COPY --from=builder /opt/install /opt/install
 COPY --from=builder /src/aaa.txt /opt/install/bin
 COPY --from=builder /src/bbb /opt/install/bin
@@ -28,4 +29,4 @@ COPY --from=builder /src/bbb /opt/install/bin
 ENV PATH="/opt/install/bin:${PATH}"
 
 # 关键：指定前台常驻程序
-CMD ["cd /opt/install/bin && /opt/install/bin/Linux1"]
+CMD ["/opt/install/bin/Linux1"]
