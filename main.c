@@ -6,18 +6,21 @@
 
 int main(int argc, char *argv[])
 {
+    char cwd[1024];
+    getcwd(cwd, sizeof(cwd));
     printf("Hello, World!\n");
+    fprintf(stderr, "current working directory: %s\n", cwd);
 
-    int src_fd = open("/Users/morningdrizzle/CLionProjects/Linux系统编程/aaa.txt", O_RDONLY);
+    int src_fd = open("aaa.txt", O_RDONLY);
     if (src_fd < 0)
     {
-        perror("open error  aaa");
+        perror("打开文件aaa.txt error  ");
     }
 
-    int dst_fd = open("/Users/morningdrizzle/CLionProjects/Linux系统编程/bbb", O_WRONLY|O_CREAT|O_TRUNC, 0644);
+    int dst_fd = open("./bbb", O_WRONLY|O_CREAT|O_TRUNC, 0644);
     if (dst_fd < 0)
     {
-        perror("open error");
+        perror("打开文件bbb  error");
     }
     char buf[10240];
     ssize_t n;
