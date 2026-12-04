@@ -18,5 +18,5 @@ spec:
       containers:
       - name: linux-app
         # 这里先写个占位镜像，等下流水线会自动把它替换成刚才的新版本
-        image: ghcr.io/towmoonsbird/linux:81cd23b20589d2f07a3a36d8b9cf84c105fb325f
+        image: ghcr.io/towmoonsbird/linux:0778d8a522854777a79e19bbaeac49058e16a622
         imagePullPolicy: Always
