@@ -1,5 +1,4 @@
-# This starter workflow is for a CMake project running on a single platform. There is a different starter workflow if you need cross-platform coverage.
-# See: https://github.com/actions/starter-workflows/blob/main/ci/cmake-multi-platform.yml
+# This starter workflow is for a CMake project running on a single platform.
 name: CMake on a single platform
 
 on:
@@ -15,31 +14,24 @@ env:
 jobs:
   build:
     # The CMake configure and build commands are platform agnostic and should work equally well on Windows or Mac.
-    # You can convert this to a matrix build if you need cross-platform coverage.
-    # See: https://docs.github.com/en/free-pro-team@latest/actions/learn-github-actions/managing-complex-workflows#using-a-build-matrix
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-    - name: Configure CMake
-      # Configure CMake in a 'build' subdirectory. `CMAKE_BUILD_TYPE` is only required if you are using a single-configuration generator such as make.
-      # See https://cmake.org/cmake/help/latest/variable/CMAKE_BUILD_TYPE.html?highlight=cmake_build_type
-      run: cmake -B ${{github.workspace}}/build -DCMAKE_BUILD_TYPE=${{env.BUILD_TYPE}}
+      - name: Configure CMake
+        run: cmake -B ${{github.workspace}}/build -DCMAKE_BUILD_TYPE=${{env.BUILD_TYPE}}
 
-    - name: Build
-      # Build your program with the given configuration
-      run: cmake --build ${{github.workspace}}/build --config ${{env.BUILD_TYPE}}
+      - name: Build
+        run: cmake --build ${{github.workspace}}/build --config ${{env.BUILD_TYPE}}
 
-    - name: Test
-      working-directory: ${{github.workspace}}/build
-      # Execute tests defined by the CMake configuration.
-      # See https://cmake.org/cmake/help/latest/manual/ctest.1.html for more detail
-      run: ctest -C ${{env.BUILD_TYPE}}
+      - name: Test
+        working-directory: ${{github.workspace}}/build
+        # 注意：如果你的程序里写了 while(1) 死循环，ctest 会卡死在这里，请确保已在 CMakeLists.txt 中注释掉 add_test
+        run: ctest -C ${{env.BUILD_TYPE}}
 
 
-
-  # ===== 以下是新增的推镜像和更新清单步骤 =====
+  # ===== 推镜像和更新清单步骤 =====
   build-and-push:
     needs: build
     # 只有推送到 main 分支才触发（PR 不触发）
@@ -58,19 +50,32 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # 开启 QEMU 模拟，允许 x86 机器构建 arm64 镜像
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
+      # 开启 Buildx，支持多架构构建
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      # 将仓库名转小写（因为 Docker 镜像名不允许大写）
+      - name: Set lower case image name
+        run: |
+          echo "IMAGE_TAG=$(echo ghcr.io/${{ github.repository }} | tr '[:upper:]' '[:lower:]'):${{ github.sha }}" >> $GITHUB_ENV
+
       - name: Build and push image
         uses: docker/build-push-action@v5
         with:
           push: true
-          platforms: linux/arm64
-          tags: ghcr.io/${{ github.repository }}:${{ github.sha }}
+          platforms: linux/amd64,linux/arm64   # <--- 关键：同时构建 x86 和 ARM 架构
+          tags: ${{ env.IMAGE_TAG }}
 
       - name: Update K8s manifest
         run: |
-          sed -i "s|image: ghcr.io/.*|image: ghcr.io/${{ github.repository }}:${{ github.sha }}|" k8s/deployment.yaml
+          # 替换镜像标签，并推送到仓库，Argo CD 会检测到
+          sed -i "s|image: ghcr.io/.*|image: ${{ env.IMAGE_TAG }}|" k8s/deployment.yaml
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add k8s/deployment.yaml
           git commit -m "ci: update image to ${{ github.sha }}"
           git push
-
