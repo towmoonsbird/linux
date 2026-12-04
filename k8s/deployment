@@ -1,0 +1,20 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: linux-app
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: linux-app
+  template:
+    metadata:
+      labels:
+        app: linux-app
+    spec:
+      containers:
+      - name: linux-app
+        # 这里先写个占位镜像，等下流水线会自动把它替换成刚才的新版本
+        image: ghcr.io/towmoonsbird/linux:latest
+        imagePullPolicy: Always
