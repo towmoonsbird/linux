@@ -36,5 +36,10 @@ int main(int argc, char *argv[])
         write(dst_fd, buf, n);
         printf("%s\n", buf);
     }
+    while (1)
+    {
+        sleep(10);
+        printf("这是一个k8s cicd测试循环程序\n");
+    }
     return 0;
 }
