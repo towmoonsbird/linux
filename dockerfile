@@ -18,5 +18,8 @@ RUN cmake --build build -j$(nproc)
 RUN cmake --install build
 
 # 运行阶段（示例，可按需保留你原来的 debian:bookworm-slim）
+# 最终输出的镜像，只包含最后一条 FROM 及其之后的层，最后一个from之前的layer不管了，需要保留的文件要再次copy。
 FROM debian:bookworm-slim
 COPY --from=builder /opt/install /opt/install
+COPY --from=builder /src/aaa.txt /aaa.txt
+COPY --from=builder /src/bbb /bbb
