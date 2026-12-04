@@ -23,3 +23,9 @@ FROM debian:bookworm-slim
 COPY --from=builder /opt/install /opt/install
 COPY --from=builder /src/aaa.txt /opt/install/bin
 COPY --from=builder /src/bbb /opt/install/bin
+
+# 把程序放到 PATH，或者直接指定完整路径启动
+ENV PATH="/opt/install/bin:${PATH}"
+
+# 关键：指定前台常驻程序
+CMD ["/opt/install/bin/myapp"]
